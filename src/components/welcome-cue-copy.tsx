@@ -12,8 +12,8 @@ type WelcomeCueCopyProps = {
 export const WelcomeCueCopy = ({ className }: WelcomeCueCopyProps) => (
   <div
     className={cn(
-      'flex flex-col items-center text-center text-base leading-snug',
-      'text-lanta-charcoal/75 sm:text-lg',
+      'flex flex-col items-center text-center text-xl leading-snug',
+      'text-lanta-charcoal/75 sm:text-2xl',
       className,
     )}
   >

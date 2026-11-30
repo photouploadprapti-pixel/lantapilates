@@ -22,19 +22,25 @@ type OfflineSettingsPanelProps = {
   settings: OfflineAppSettings
   files: LocalVideoFile[]
   folderName: string | null
+  galleryDisabled?: boolean
   onClose: () => void
+  onOpenGallery?: () => void
   onSave: (settings: Partial<OfflineAppSettings>) => void
 }
 
 /**
- * Offline settings drawer: user name and video selection (fixed LantaPilates folder).
- * Scoped for D-pad remotes so Cancel / Save stay reachable from the name field.
+ * Offline settings drawer: gallery entry, user name, and video selection.
+ *
+ * @param galleryDisabled - When true, disables View as gallery
+ * @param onOpenGallery - Opens the offline playlist gallery from settings
  */
 export const OfflineSettingsPanel = ({
   settings,
   files,
   folderName,
+  galleryDisabled = false,
   onClose,
+  onOpenGallery,
   onSave,
 }: OfflineSettingsPanelProps) => {
   const [userName, setUserName] = useState(settings.userName)
@@ -103,6 +109,26 @@ export const OfflineSettingsPanel = ({
         </div>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5">
+          {onOpenGallery ? (
+            <button
+              type="button"
+              tabIndex={0}
+              disabled={galleryDisabled}
+              onClick={onOpenGallery}
+              className={cn(
+                'flex h-14 w-full items-center justify-center rounded-sm',
+                'bg-[#E8E0D6] text-base tracking-wide text-[#1A1A1A] uppercase',
+                'border-2 border-[#E8DFD7] shadow-sm transition-colors',
+                'hover:bg-[#F2EDE8] focus:outline-none',
+                'focus:border-lanta-taupe focus:ring-4 focus:ring-lanta-taupe/50',
+                'disabled:cursor-not-allowed disabled:opacity-50',
+              )}
+              aria-label="View as gallery"
+            >
+              View as gallery
+            </button>
+          ) : null}
+
           <div className="space-y-2">
             <Label htmlFor="offline-user-name">User name</Label>
             <Input

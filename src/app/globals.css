@@ -261,7 +261,7 @@ html[data-lanta-remote='true'] button:disabled:focus {
   justify-content: center;
   overflow: hidden;
   padding:
-    clamp(0.5rem, 2vh, 1.25rem)
+    clamp(3rem, 10vh, 5rem)
     clamp(1rem, 4vw, 2.5rem)
     clamp(0.5rem, 1.5vh, 1rem);
 }
@@ -274,7 +274,7 @@ html[data-lanta-remote='true'] button:disabled:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(0.55rem, 2vh, 1.35rem);
+  gap: clamp(0.65rem, 2.2vh, 1.5rem);
   overflow: hidden;
   text-align: center;
 }
@@ -282,7 +282,7 @@ html[data-lanta-remote='true'] button:disabled:focus {
 .tv-welcome-logo {
   width: min(92vw, 48rem);
   max-height: none;
-  padding-bottom: clamp(1rem, 2.5vh, 1.75rem);
+  padding-bottom: clamp(0.75rem, 2vh, 1.5rem);
 }
 
 .tv-welcome-logo img {
@@ -303,7 +303,7 @@ html[data-lanta-remote='true'] button:disabled:focus {
 .tv-welcome-cue {
   margin: 0;
   max-width: 40rem;
-  font-size: clamp(1.15rem, 3.4vh, 1.65rem);
+  font-size: clamp(1.45rem, 4.2vh, 2.05rem);
   line-height: 1.35;
 }
 
@@ -314,7 +314,7 @@ html[data-lanta-remote='true'] button:disabled:focus {
 .tv-welcome-title {
   margin: 0;
   font-family: var(--font-cormorant), Georgia, serif;
-  font-size: clamp(3.25rem, 12vh, 5.75rem);
+  font-size: clamp(2.4rem, 8vh, 4rem);
   line-height: 1.1;
   color: #1a1a1a;
 }

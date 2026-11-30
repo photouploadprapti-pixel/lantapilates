@@ -128,7 +128,7 @@ export const OfflineWelcomeScreen = () => {
    */
   const beginPlayback = (index: number) => {
     if (!settings.userName.trim()) {
-      setError('Open settings and set a user name first.')
+      setError('⚙️ and set a user name first.')
       setShowSettings(true)
       return
     }
@@ -252,13 +252,13 @@ export const OfflineWelcomeScreen = () => {
   return (
     <div
       className={cn(
-        'relative flex min-h-dvh flex-col bg-lanta-cream',
+        'relative flex min-h-dvh flex-col overflow-hidden bg-lanta-cream',
         galleryOpen
           ? 'items-stretch px-4 py-6 sm:px-8'
           : cn(
             'items-center justify-center px-6',
-            'pb-[max(2rem,env(safe-area-inset-bottom))]',
-            'pt-[max(2rem,env(safe-area-inset-top))]',
+            'pb-[max(1.5rem,env(safe-area-inset-bottom))]',
+            'pt-[max(4.5rem,12vh)]',
           ),
       )}
     >
@@ -277,18 +277,14 @@ export const OfflineWelcomeScreen = () => {
               <p className="mt-2 text-sm tracking-wide text-lanta-charcoal/60 uppercase">
                 Loading…
               </p>
+            ) : settings.userName.trim() ? (
+              <h1 className="text-center font-display text-4xl leading-tight text-lanta-charcoal sm:text-5xl">
+                Welcome {settings.userName.trim()}
+              </h1>
             ) : (
-              <>
-                {settings.userName.trim() ? (
-                  <h1 className="text-center font-display text-5xl leading-tight text-lanta-charcoal sm:text-6xl">
-                    Welcome {settings.userName.trim()}
-                  </h1>
-                ) : (
-                  <h1 className="text-center font-display text-4xl leading-tight text-lanta-charcoal">
-                    Welcome
-                  </h1>
-                )}
-              </>
+              <h1 className="text-center font-display text-3xl leading-tight text-lanta-charcoal sm:text-4xl">
+                Welcome
+              </h1>
             )}
           </>
         ) : null}
@@ -329,43 +325,53 @@ export const OfflineWelcomeScreen = () => {
             </p>
           </div>
         ) : (
-          <div className="mt-14 flex w-full max-w-md flex-col gap-4">
-            {!isFolderLoading ? <WelcomeCueCopy className="mb-1" /> : null}
-            <button
-              type="button"
-              onClick={handlePlay}
-              disabled={!canPlay}
-              data-tv-autofocus={canPlay ? 'true' : undefined}
-              tabIndex={0}
-              className={cn(remoteButtonClass, 'h-[4.5rem] text-xl font-semibold')}
-              aria-label="Play workout"
-            >
-              {isStarting ? 'Starting…' : 'Play'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setGalleryOpen(true)}
-              disabled={playlist.length === 0 || isFolderLoading}
-              tabIndex={0}
-              className={cn(remoteButtonClass, 'h-14 text-base')}
-              aria-label="View as gallery"
-            >
-              View as gallery
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowSettings(true)}
-              tabIndex={0}
-              className={cn(remoteButtonClass, 'h-14 text-base')}
-              aria-label="Open settings"
-            >
-              Open settings
-            </button>
+          <div className="mt-8 flex w-full max-w-md flex-col items-center gap-5">
+            {!isFolderLoading ? <WelcomeCueCopy /> : null}
+            <div className="flex w-full items-center gap-3">
+              <button
+                type="button"
+                onClick={handlePlay}
+                disabled={!canPlay}
+                data-tv-autofocus={canPlay ? 'true' : undefined}
+                tabIndex={0}
+                className={cn(remoteButtonClass, 'h-[4.5rem] flex-1 text-xl font-semibold')}
+                aria-label="Play workout"
+              >
+                {isStarting ? 'Starting…' : 'Play'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSettings(true)}
+                tabIndex={0}
+                className={cn(
+                  'flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center rounded-sm',
+                  'bg-[#E8E0D6] text-[#1A1A1A] shadow-sm transition-colors',
+                  'border-2 border-[#E8DFD7]',
+                  'hover:bg-[#F2EDE8] focus:outline-none',
+                  'focus:border-lanta-taupe focus:ring-4 focus:ring-lanta-taupe/50',
+                )}
+                aria-label="Open settings"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-7 w-7 fill-none stroke-current stroke-2"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
         )}
-
       </div>
 
       {showSettings ? (
@@ -373,7 +379,12 @@ export const OfflineWelcomeScreen = () => {
           settings={settings}
           files={files}
           folderName={folderName}
+          galleryDisabled={playlist.length === 0 || isFolderLoading}
           onClose={() => setShowSettings(false)}
+          onOpenGallery={() => {
+            setShowSettings(false)
+            setGalleryOpen(true)
+          }}
           onSave={(next) => {
             const saved = saveOfflineAppSettings(next)
             setSettings(saved)

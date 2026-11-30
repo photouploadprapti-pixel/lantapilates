@@ -6,9 +6,27 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AdminLoginModal } from '@/components/admin-login-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { VideoPreviewThumb } from '@/components/video-preview-thumb'
 import { isAdminAuthenticated, loadAdminToken } from '@/lib/admin-session'
 import { HOSTING_FTP_ENV_KEYS } from '@/lib/hosting-setup'
+import {
+  formatGalleryDuration,
+  galleryDisplayTitle,
+  getGalleryBadge,
+  type GalleryBadgeTone,
+} from '@/lib/video-gallery'
 import { cn } from '@/lib/utils'
+
+const TONE_CLASS: Record<GalleryBadgeTone, string> = {
+  beginner: 'bg-emerald-500',
+  stretch: 'bg-rose-500',
+  matwork: 'bg-teal-500',
+  finisher: 'bg-lime-600',
+  intermediate: 'bg-amber-500',
+  cardio: 'bg-orange-500',
+  athletic: 'bg-sky-600',
+  intro: 'bg-lanta-sage',
+}
 
 const CHUNK_BYTES = 3 * 1024 * 1024
 const API_PATH = '/api/host-directory/'
@@ -87,6 +105,8 @@ export const HostDirectoryScreen = () => {
   const [nextName, setNextName] = useState('')
   const [isRenaming, setIsRenaming] = useState(false)
   const [uploadProgress, setUploadProgress] = useState<UploadProgress | null>(null)
+  const [durations, setDurations] = useState<Record<string, number>>({})
+  const [armedCount, setArmedCount] = useState(2)
 
   const videos = directory?.videos ?? EMPTY_VIDEOS
   const canManage = directory?.canManage === true
@@ -97,6 +117,20 @@ export const HostDirectoryScreen = () => {
     }
     return videos.filter((video) => video.name.toLowerCase().includes(needle))
   }, [query, videos])
+
+  useEffect(() => {
+    setArmedCount(Math.min(2, filteredVideos.length))
+  }, [filteredVideos])
+
+  useEffect(() => {
+    if (armedCount >= filteredVideos.length) {
+      return
+    }
+    const timer = window.setTimeout(() => {
+      setArmedCount((count) => Math.min(filteredVideos.length, count + 1))
+    }, 700)
+    return () => window.clearTimeout(timer)
+  }, [armedCount, filteredVideos.length])
 
   /**
    * Loads the current folder listing.
@@ -299,7 +333,7 @@ export const HostDirectoryScreen = () => {
           <div>
             <h1 className="font-display text-4xl text-lanta-charcoal">Host Directory</h1>
             <p className="mt-1 text-sm text-lanta-charcoal/70">
-              Videos in {baseUrl}. Click a name to play it in a new tab.
+              Videos in {baseUrl}. Tap a thumbnail to play it in a new tab.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -426,66 +460,123 @@ export const HostDirectoryScreen = () => {
           ) : filteredVideos.length === 0 ? (
             <p className="mt-6 text-sm text-lanta-charcoal/60">No videos match this filter.</p>
           ) : (
-            <ul className="mt-4 max-h-[36rem] space-y-2 overflow-y-auto">
-              {filteredVideos.map((video) => {
+            <ul
+              className={cn(
+                'mt-6 grid max-h-[40rem] grid-cols-2 gap-x-3 gap-y-5 overflow-y-auto',
+                'sm:grid-cols-3 lg:grid-cols-4',
+              )}
+            >
+              {filteredVideos.map((video, index) => {
                 const isEditing = editingName === video.name
+                const title = galleryDisplayTitle(video.name)
+                const badge = getGalleryBadge(video.name, title)
+                const durationLabel = formatGalleryDuration(durations[video.name] ?? 0)
+                const sizeLabel = formatBytes(video.bytes)
+
                 return (
-                  <li
-                    key={video.name}
-                    className="rounded-lg border border-lanta-sand px-4 py-3"
-                  >
+                  <li key={video.name} className="min-w-0">
                     {isEditing ? (
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="space-y-3 rounded-lg border border-lanta-sand bg-lanta-cream/40 p-3">
                         <Input
                           value={nextName}
                           onChange={(event) => setNextName(event.target.value)}
-                          className="min-w-[16rem] flex-1"
+                          className="w-full"
                         />
-                        <Button
-                          type="button"
-                          className="w-auto px-4"
-                          disabled={isRenaming || !nextName.trim()}
-                          onClick={() => void handleRename(video.name)}
-                        >
-                          {isRenaming ? 'Saving…' : 'Save'}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => setEditingName(null)}
-                        >
-                          Cancel
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            className="w-auto px-4"
+                            disabled={isRenaming || !nextName.trim()}
+                            onClick={() => void handleRename(video.name)}
+                          >
+                            {isRenaming ? 'Saving…' : 'Save'}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => setEditingName(null)}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
                       </div>
                     ) : (
-                      <div className="flex flex-wrap items-center justify-between gap-3">
+                      <>
                         <a
                           href={video.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={cn(
-                            'min-w-0 flex-1 break-all text-sm font-medium text-lanta-charcoal',
-                            'underline-offset-2 hover:underline',
-                          )}
+                          className="tv-gallery-card block w-full rounded-md text-left focus:outline-none"
+                          aria-label={`Play ${title}`}
                         >
-                          {video.name}
+                          <span className="tv-gallery-thumb relative block overflow-hidden rounded-md">
+                            <VideoPreviewThumb
+                              src={video.url}
+                              enabled={index < armedCount}
+                              onDuration={(seconds) => {
+                                setDurations((current) => (
+                                  current[video.name] === seconds
+                                    ? current
+                                    : { ...current, [video.name]: seconds }
+                                ))
+                              }}
+                            />
+                            {badge ? (
+                              <span
+                                className={cn(
+                                  'absolute top-2 right-2 z-10 inline-flex items-center gap-1.5',
+                                  'rounded-full bg-white/95 px-2 py-1 text-[10px] font-semibold',
+                                  'tracking-[0.12em] text-lanta-charcoal shadow-sm',
+                                )}
+                              >
+                                <span
+                                  className={cn('h-2 w-2 rounded-full', TONE_CLASS[badge.tone])}
+                                  aria-hidden="true"
+                                />
+                                {badge.label}
+                              </span>
+                            ) : null}
+                            {durationLabel ? (
+                              <span
+                                className={cn(
+                                  'absolute right-2 bottom-2 z-10 rounded-sm bg-black/80',
+                                  'px-1.5 py-0.5 text-[11px] font-medium text-white tabular-nums',
+                                )}
+                              >
+                                {durationLabel}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span
+                            className={cn(
+                              'mt-2 block line-clamp-2 text-sm leading-snug',
+                              'font-medium text-lanta-charcoal',
+                            )}
+                          >
+                            {title}
+                          </span>
                         </a>
-                        <span className="text-xs text-lanta-charcoal/50">
-                          {formatBytes(video.bytes)}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          className="w-auto px-4"
-                          disabled={!canManage || uploadProgress !== null}
-                          onClick={() => {
-                            setEditingName(video.name)
-                            setNextName(video.name)
-                          }}
-                        >
-                          Rename
-                        </Button>
-                      </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {sizeLabel ? (
+                            <span className="text-xs text-lanta-charcoal/50">{sizeLabel}</span>
+                          ) : null}
+                          <button
+                            type="button"
+                            disabled={!canManage || uploadProgress !== null}
+                            className={cn(
+                              'rounded-sm border border-lanta-sand bg-white px-2 py-1',
+                              'text-[11px] tracking-wide text-lanta-charcoal uppercase',
+                              'disabled:cursor-not-allowed disabled:opacity-40',
+                            )}
+                            onClick={() => {
+                              setEditingName(video.name)
+                              setNextName(video.name)
+                            }}
+                          >
+                            Rename
+                          </button>
+                        </div>
+                      </>
                     )}
                   </li>
                 )

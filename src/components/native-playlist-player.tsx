@@ -556,7 +556,35 @@ export const NativePlaylistPlayer = ({
       })
   }, [autoPlay, playbackError, activeVideo])
 
-  // Prefetch the next clip only after the current one is actually playing.
+  /**
+   * Collapses the transport strip after 3s without key/click activity.
+   */
+  useEffect(() => {
+    if (hideChrome || !chromeExpanded) {
+      return
+    }
+
+    let timer = window.setTimeout(() => {
+      setChromeExpanded(false)
+    }, 3000)
+
+    const resetIdleTimer = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        setChromeExpanded(false)
+      }, 3000)
+    }
+
+    window.addEventListener('keydown', resetIdleTimer, true)
+    window.addEventListener('pointerdown', resetIdleTimer, true)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('keydown', resetIdleTimer, true)
+      window.removeEventListener('pointerdown', resetIdleTimer, true)
+    }
+  }, [chromeExpanded, hideChrome])
+
+// Prefetch the next clip only after the current one is actually playing.
   useEffect(() => {
     if (!autoPlay || !isPlaying) {
       return

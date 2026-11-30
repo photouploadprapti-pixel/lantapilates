@@ -532,8 +532,8 @@ export const TabletWelcomeScreen = ({ slug }: TabletWelcomeScreenProps) => {
                       tvMode
                         ? 'tv-welcome-title'
                         : cn(
-                          'text-center font-display text-5xl leading-tight',
-                          'text-lanta-charcoal sm:text-6xl',
+                          'text-center font-display text-4xl leading-tight',
+                          'text-lanta-charcoal sm:text-5xl',
                         )
                     }
                   >
@@ -586,35 +586,33 @@ export const TabletWelcomeScreen = ({ slug }: TabletWelcomeScreenProps) => {
           </p>
         ) : null}
 
-        {!showGallery ? (
-          <div className="mt-10 flex w-full flex-col items-center gap-4">
-            {!isLoading && !tvMode ? <WelcomeCueCopy /> : null}
-            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-              {!tvMode ? (
-                <button
-                  type="button"
-                  onClick={handlePlay}
-                  disabled={!canPlay}
-                  tabIndex={0}
-                  className={cn(
-                    'flex h-20 w-20 items-center justify-center rounded-full',
-                    'bg-lanta-taupe text-white shadow-md transition-transform',
-                    'hover:scale-105 hover:bg-lanta-taupe/90 active:scale-95',
-                    'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100',
-                    'focus-visible:outline-none focus-visible:ring-2',
-                    'focus-visible:ring-lanta-taupe/50',
-                  )}
-                  aria-label="Play workout"
+        {!showGallery && !tvMode ? (
+          <div className="mt-8 flex w-full flex-col items-center gap-5">
+            {!isLoading ? <WelcomeCueCopy /> : null}
+            <div className="flex w-full max-w-md items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={handlePlay}
+                disabled={!canPlay}
+                tabIndex={0}
+                className={cn(
+                  'flex h-20 w-20 items-center justify-center rounded-full',
+                  'bg-lanta-taupe text-white shadow-md transition-transform',
+                  'hover:scale-105 hover:bg-lanta-taupe/90 active:scale-95',
+                  'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100',
+                  'focus-visible:outline-none focus-visible:ring-2',
+                  'focus-visible:ring-lanta-taupe/50',
+                )}
+                aria-label="Play workout"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="ml-1 h-9 w-9 fill-current"
+                  aria-hidden="true"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="ml-1 h-9 w-9 fill-current"
-                    aria-hidden="true"
-                  >
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                </button>
-              ) : null}
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </button>
               <button
                 type="button"
                 onClick={openGallery}
@@ -627,7 +625,6 @@ export const TabletWelcomeScreen = ({ slug }: TabletWelcomeScreenProps) => {
                   'disabled:cursor-not-allowed disabled:opacity-50',
                   'focus-visible:outline-none focus-visible:ring-2',
                   'focus-visible:ring-lanta-taupe/50',
-                  tvMode ? 'tv-welcome-gallery-button' : null,
                 )}
               >
                 View as gallery
